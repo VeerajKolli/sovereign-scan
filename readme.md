@@ -7,17 +7,17 @@ Built for engineering teams, CISOs, and compliance officers navigating **NIS2**,
 ---
 
 ## Why Sovereign Scan?
-Many European companies believe their data stays in the EU simply because they select an `eu-west` region. In reality:
-- **US CLOUD Act Exposure:** Hosting infrastructure, DNS, or email on US-headquartered hyperscalers (AWS, GCP, Azure) subjects metadata and corporate data to extraterritorial US jurisdiction.
-- **Hidden SaaS Subprocessors:** Hardcoded API endpoints (OpenAI, Auth0, Stripe, Twilio) silently route user data outside the EEA.
-- **Vendor Lock-in (EU Data Act):** Proprietary managed services create high switching friction when migrating to sovereign European infrastructure.
+Many European organizations assume data remains exclusively under EU jurisdiction when selecting an `eu-west` region. In practice, technical architectures often introduce extraterritorial dependencies:
+- **US CLOUD Act Exposure:** Hosting infrastructure, DNS, or email on US-headquartered hyperscalers (AWS, GCP, Azure) subjects corporate infrastructure and metadata to US jurisdiction.
+- **Hidden SaaS Subprocessors:** Hardcoded third-party API endpoints (OpenAI, Auth0, Stripe, Twilio) route application telemetry or user data outside the EEA.
+- **Vendor Lock-in (EU Data Act):** Proprietary managed services create switching friction when migrating workloads to European cloud providers.
 
 ---
 
 ## Features
-* **`domain` Scanner:** Inspects public DNS records (`A`, `NS`, `MX`), IP ASN ownership, and jurisdiction to flag US CLOUD Act exposure vs. sovereign EEA/NL hosting.
+* **`domain` Scanner:** Queries public DNS records (`A`, `NS`, `MX`), IP ASN ownership, and provider jurisdiction to map infrastructure routing across US hyperscalers vs. EEA/NL hosts.
 * **`repo` Scanner:** Audits Terraform (`.tf`), Kubernetes/YAML, `.env`, and application source files for non-EEA cloud regions, proprietary lock-in resources, and US SaaS API endpoints—complete with **Dutch & EU alternatives**.
-* **Sovereignty Scoring:** Generates a `0–100` posture score to benchmark compliance readiness.
+* **Sovereignty Scoring:** Generates a `0–100` technical posture indicator to help teams benchmark infrastructure sovereignty.
 
 ---
 
@@ -25,7 +25,7 @@ Many European companies believe their data stays in the EU simply because they s
 
 ### Installation
 ```bash
-git clone https://github.com
+git clone https://github.com/VeerajKolli/sovereign-scan
 cd sovereign-scan
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
@@ -33,7 +33,7 @@ pip install -e .
 ```
 
 ### 1. Scan a Public Domain
-Audit external infrastructure, DNS, and mail routing for US jurisdiction exposure:
+Inspect public DNS routing, mail servers, and ASN jurisdiction (example using `bol.com` public DNS records):
 ```bash
 sovereign-scan domain bol.com
 ```
@@ -66,6 +66,11 @@ Sovereignty Score: 70/100
 │         │                   │ resource "aws_cognito_user_pool" "users" {       │                                                  │
 └─────────┴───────────────────┴──────────────────────────────────────────────────┴──────────────────────────────────────────────────┘
 ```
+
+---
+
+## Disclaimer
+Sovereign Scan analyzes publicly available DNS/ASN records and static repository configurations for technical research and architectural transparency. Output scores reflect infrastructure routing indicators and do not constitute formal legal or regulatory compliance audits.
 
 ---
 
