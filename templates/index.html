@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SovereignScan NL — EU Cloud & NIS2 Supply-Chain Check</title>
+    <style>
+        body { background: #020617; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 48px 20px; }
+        .container { max-width: 820px; margin: 0 auto; }
+        .badge { display: inline-block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(30, 58, 138, 0.6); color: #93c5fd; padding: 6px 12px; border-radius: 999px; }
+        h1 { font-size: 36px; margin: 16px 0 8px; }
+        .subtitle { color: #94a3b8; margin-bottom: 32px; }
+        form { display: flex; gap: 12px; margin-bottom: 20px; }
+        input[type="text"], input[type="file"] { flex: 1; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px 16px; color: #fff; font-size: 15px; }
+        button { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 14px 24px; font-weight: 600; font-size: 15px; cursor: pointer; white-space: nowrap; }
+        button:hover { opacity: 0.9; }
+        .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 24px; margin-top: 24px; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 16px; margin-bottom: 20px; }
+        .score { font-size: 38px; font-weight: 800; margin: 4px 0 0; }
+        .good { color: #34d399; }
+        .bad { color: #fb7185; }
+        .btn-pdf { background: #1e293b; color: #e2e8f0; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; margin-left: 8px; }
+        .row { background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+        .meta { font-size: 12px; color: #94a3b8; }
+        .detail { font-size: 14px; font-weight: 600; margin: 6px 0 4px; }
+        .alt { font-size: 13px; color: #fbbf24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <span class="badge">100% Hosted in the Netherlands • Zero US Subprocessors</span>
+        <h1>Check Your Domain's Digital Sovereignty</h1>
+        <p class="subtitle">Instantly detect US CLOUD Act exposure, hidden SaaS subprocessors, and NIS2 supply-chain risks.</p>
+
+        <form action="/scan" method="post">
+            <input type="text" name="target" value="{{ target or '' }}" placeholder="e.g. jouwbedrijf.nl" required />
+            <button type="submit">Scan Domain</button>
+        </form>
+
+        <form action="/scan-repo" method="post" enctype="multipart/form-data">
+            <input type="file" name="archive" accept=".zip" required />
+            <button type="submit" style="background:#0f766e;">Scan Repo (.zip)</button>
+        </form>
+
+        {% if report %}
+        <div class="card">
+            <div class="header">
+                <div>
+                    <div class="meta">Sovereignty Score for <strong style="color:#fff">{{ report.domain }}</strong></div>
+                    <div class="score {{ 'good' if report.score >= 80 else 'bad' }}">{{ report.score }} / 100</div>
+                </div>
+                <div>
+                    <a href="/report/{{ report.domain }}.pdf?lang=nl" class="btn-pdf">PDF (NL)</a>
+                    <a href="/report/{{ report.domain }}.pdf?lang=en" class="btn-pdf">PDF (EN)</a>
+                </div>
+            </div>
+
+            {% for item in report.findings %}
+            <div class="row">
+                <div class="meta">{{ item.layer }} • {{ item.target }}</div>
+                <div class="detail {{ 'bad' if 'HIGH RISK' in item.detail else 'good' }}">{{ item.detail }}</div>
+                {% if item.alternative and item.alternative != 'None needed (Compliant)' %}
+                <div class="alt">EU / Dutch Alternative: {{ item.alternative }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if repo_issues is defined %}
+        <div class="card">
+            <div class="header">
+                <div>
+                    <div class="meta">Codebase & IaC Audit for <strong style="color:#fff">{{ archive_name }}</strong> (Zero-retention scan)</div>
+                    <div class="score {{ 'good' if repo_issues|length == 0 else 'bad' }}">
+                        {{ repo_issues|length }} Findings
+                    </div>
+                </div>
+            </div>
+            {% if repo_issues|length == 0 %}
+                <div class="detail good">No non-EEA regions, vendor lock-in, or hardcoded US APIs detected.</div>
+            {% else %}
+                {% for issue in repo_issues %}
+                <div class="row">
+                    <div class="meta">{{ issue.rule }} • {{ issue.severity }} • {{ issue.file }}</div>
+                    <div class="detail bad">{{ issue.message }}</div>
+                    <div class="alt"><code>{{ issue.snippet }}</code></div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

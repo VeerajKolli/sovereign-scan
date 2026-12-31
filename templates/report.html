@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: sans-serif; color: #1e293b; padding: 32px; }
+        h1 { color: #0f172a; margin-bottom: 4px; }
+        .meta { color: #64748b; font-size: 12px; margin-bottom: 24px; }
+        .score-box { background: #f1f5f9; padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 16px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { border-bottom: 1px solid #cbd5e1; padding: 10px 8px; text-align: left; vertical-align: top; }
+        .risk { color: #b91c1c; font-weight: bold; }
+        .ok { color: #15803d; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>{{ "Digitale Soevereiniteit & NIS2 Audit" if lang == "nl" else "Digital Sovereignty & NIS2 Audit" }}</h1>
+    <div class="meta">Target: {{ report.domain }} | Generated: {{ generated_at }}</div>
+
+    <div class="score-box">
+        <strong>{{ "Soevereiniteitsscore" if lang == "nl" else "Sovereignty Score" }}:</strong> {{ report.score }} / 100
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Layer</th>
+                <th>Target</th>
+                <th>Assessment</th>
+                <th>{{ "NL / EU Alternatief" if lang == "nl" else "NL / EU Alternative" }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in report.findings %}
+            <tr>
+                <td>{{ item.layer }}</td>
+                <td>{{ item.target }}</td>
+                <td class="{{ 'risk' if 'HIGH RISK' in item.detail else 'ok' }}">{{ item.detail }}</td>
+                <td>{{ item.alternative }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

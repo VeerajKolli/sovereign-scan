@@ -1,0 +1,24 @@
+[project]
+name = "sovereign-scan"
+version = "0.1.0"
+description = "EU Sovereignty & NIS2 Dependency Scanner"
+requires-python = ">=3.11"
+dependencies = [
+    "dnspython>=2.6.1",
+    "ipwhois>=1.3.0",
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+    "httpx>=0.27.0",
+    "beautifulsoup4>=4.12.3",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "jinja2>=3.1.4",
+    "python-multipart>=0.0.9",
+    "fpdf2>=2.8.1",
+]
+
+[project.scripts]
+sovereign-scan = "scanner.cli:app"
+
+[tool.setuptools]
+packages = ["scanner"]
